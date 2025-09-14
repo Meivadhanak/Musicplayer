@@ -1,0 +1,23 @@
+{
+  "name": "musicplayer",
+  "version": "1.0.0",
+  "description": "music player",
+  "main": "index.js",
+  "homepage":"https//Meivadhanak.github.io/Musicplayer",
+  "scripts": {
+    "deploy": "gh-pages -d media"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Meivadhanak/Musicplayer.git"
+  },
+  "author": "Mei Vadhanak",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Meivadhanak/Musicplayer/issues"
+  },
+  "homepage": "https://github.com/Meivadhanak/Musicplayer#readme",
+  "dependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}
