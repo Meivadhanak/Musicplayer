@@ -24,51 +24,67 @@
         <audio id="song">
             <source src="media/Daniel-Caesar-Always-(TrendyBeatz.com).mp3" type="audio/mpeg">
         </audio>
-        <input type="range" value="0" id="progress">
+        <input type="range" min="0" max="0" step="any" value="0" id="progress" aria-label="Seek song" disabled>
         <div class="controls">
             <div><i class="fa-solid fa-backward"></i></div>
-            <div onclick="playpause()"><i class="fa-solid fa-play" id="ctrlIcon"></i></div>
+            <button type="button" id="playPause" aria-label="Play">
+                <i class="fa-solid fa-play" id="ctrlIcon" aria-hidden="true"></i>
+            </button>
             <div><i class="fa-solid fa-forward"></i></div>
         </div>
+        <p id="playbackStatus" role="status" aria-live="polite"></p>
     </div>
 </div>
 
 
 <script>
-let progress = document.getElementById("progress");
-let song = document.getElementById("song");
-let ctrlIcon = document.getElementById("ctrlIcon");
+const progress = document.getElementById("progress");
+const song = document.getElementById("song");
+const playPause = document.getElementById("playPause");
+const ctrlIcon = document.getElementById("ctrlIcon");
+const playbackStatus = document.getElementById("playbackStatus");
 
-song.onloadedmetadata = function() {
-    progress.max = song.duration;
+function updatePlayButton() {
+    const isPlaying = !song.paused && !song.ended;
+    ctrlIcon.classList.toggle("fa-pause", isPlaying);
+    ctrlIcon.classList.toggle("fa-play", !isPlaying);
+    playPause.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+}
+
+function updateDuration() {
+    if (Number.isFinite(song.duration)) {
+        progress.max = song.duration;
+        progress.disabled = false;
+    }
+}
+
+song.addEventListener("loadedmetadata", updateDuration);
+song.addEventListener("durationchange", updateDuration);
+song.addEventListener("timeupdate", () => {
     progress.value = song.currentTime;
-}
-function playpause(){
-    if(ctrlIcon.classList.contains("fa-pause")){
+});
+song.addEventListener("play", updatePlayButton);
+song.addEventListener("pause", updatePlayButton);
+song.addEventListener("ended", updatePlayButton);
+
+playPause.addEventListener("click", async () => {
+    playbackStatus.textContent = "";
+    if (!song.paused) {
         song.pause();
-        ctrlIcon.classList.remove("fa-pause");
-        ctrlIcon.classList.add("fa-play");
+        return;
     }
-    else{
-        song.play();
-        ctrlIcon.classList.add("fa-pause");
-        ctrlIcon.classList.remove("fa-play");
+
+    try {
+        await song.play();
+    } catch (error) {
+        playbackStatus.textContent = "Playback could not be started. Please try again.";
+        console.error("Audio playback failed:", error);
     }
-}
+});
 
-if(song.play()){
-    setInterval(()=>{
-        progress.value = song.currentTime
-    },500);
-}
-
-progress.onchange = function(){
-    song.play();
-    song.currentTime = progress.value;
-        ctrlIcon.classList.add("fa-pause");
-        ctrlIcon.classList.remove("fa-play");
-
-}
+progress.addEventListener("input", () => {
+    song.currentTime = Number(progress.value);
+});
 </script>
 </body>
 </html>
