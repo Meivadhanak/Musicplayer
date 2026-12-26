@@ -24,6 +24,10 @@
         <audio id="song">
             <source src="media/Daniel-Caesar-Always-(TrendyBeatz.com).mp3" type="audio/mpeg">
         </audio>
+        <div class="time-display" aria-hidden="true">
+            <span id="currentTime">0:00</span>
+            <span id="duration">0:00</span>
+        </div>
         <input type="range" min="0" max="0" step="any" value="0" id="progress" aria-label="Seek song" disabled>
         <div class="controls">
             <div><i class="fa-solid fa-backward"></i></div>
@@ -43,6 +47,26 @@ const song = document.getElementById("song");
 const playPause = document.getElementById("playPause");
 const ctrlIcon = document.getElementById("ctrlIcon");
 const playbackStatus = document.getElementById("playbackStatus");
+const currentTimeDisplay = document.getElementById("currentTime");
+const durationDisplay = document.getElementById("duration");
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return "0:00";
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${remainingSeconds}`;
+}
+
+function updateTimeDisplay(currentTime = song.currentTime) {
+    currentTimeDisplay.textContent = formatTime(currentTime);
+    progress.setAttribute(
+        "aria-valuetext",
+        `${formatTime(currentTime)} of ${formatTime(song.duration)}`
+    );
+}
 
 function updatePlayButton() {
     const isPlaying = !song.paused && !song.ended;
@@ -52,20 +76,29 @@ function updatePlayButton() {
 }
 
 function updateDuration() {
-    if (Number.isFinite(song.duration)) {
+    if (Number.isFinite(song.duration) && song.duration > 0) {
         progress.max = song.duration;
         progress.disabled = false;
+        durationDisplay.textContent = formatTime(song.duration);
+    } else {
+        progress.disabled = true;
+        durationDisplay.textContent = "0:00";
     }
+    updateTimeDisplay();
 }
 
 song.addEventListener("loadedmetadata", updateDuration);
 song.addEventListener("durationchange", updateDuration);
 song.addEventListener("timeupdate", () => {
     progress.value = song.currentTime;
+    updateTimeDisplay();
 });
 song.addEventListener("play", updatePlayButton);
 song.addEventListener("pause", updatePlayButton);
-song.addEventListener("ended", updatePlayButton);
+song.addEventListener("ended", () => {
+    updatePlayButton();
+    updateTimeDisplay();
+});
 
 playPause.addEventListener("click", async () => {
     playbackStatus.textContent = "";
@@ -84,6 +117,7 @@ playPause.addEventListener("click", async () => {
 
 progress.addEventListener("input", () => {
     song.currentTime = Number(progress.value);
+    updateTimeDisplay(song.currentTime);
 });
 </script>
 </body>
