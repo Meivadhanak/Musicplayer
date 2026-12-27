@@ -98,6 +98,11 @@ nav .circle {
     outline: 3px solid #333;
     outline-offset: 4px;
 }
+.controls button.skip-control {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+}
 .controls button:nth-child(2) {
     transform: scale(1.5);
     background: #f53192;

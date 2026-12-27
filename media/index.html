@@ -30,11 +30,15 @@
         </div>
         <input type="range" min="0" max="0" step="any" value="0" id="progress" aria-label="Seek song" disabled>
         <div class="controls">
-            <div><i class="fa-solid fa-backward"></i></div>
+            <button type="button" class="skip-control" id="skipBackward" aria-label="Go back 10 seconds" title="Back 10 seconds">
+                <i class="fa-solid fa-backward" aria-hidden="true"></i>
+            </button>
             <button type="button" id="playPause" aria-label="Play">
                 <i class="fa-solid fa-play" id="ctrlIcon" aria-hidden="true"></i>
             </button>
-            <div><i class="fa-solid fa-forward"></i></div>
+            <button type="button" class="skip-control" id="skipForward" aria-label="Go forward 10 seconds" title="Forward 10 seconds">
+                <i class="fa-solid fa-forward" aria-hidden="true"></i>
+            </button>
         </div>
         <p id="playbackStatus" role="status" aria-live="polite"></p>
     </div>
@@ -45,6 +49,8 @@
 const progress = document.getElementById("progress");
 const song = document.getElementById("song");
 const playPause = document.getElementById("playPause");
+const skipBackward = document.getElementById("skipBackward");
+const skipForward = document.getElementById("skipForward");
 const ctrlIcon = document.getElementById("ctrlIcon");
 const playbackStatus = document.getElementById("playbackStatus");
 const currentTimeDisplay = document.getElementById("currentTime");
@@ -87,6 +93,16 @@ function updateDuration() {
     updateTimeDisplay();
 }
 
+function skipPlayback(seconds) {
+    if (!Number.isFinite(song.duration)) {
+        return;
+    }
+
+    song.currentTime = Math.min(song.duration, Math.max(0, song.currentTime + seconds));
+    progress.value = song.currentTime;
+    updateTimeDisplay(song.currentTime);
+}
+
 song.addEventListener("loadedmetadata", updateDuration);
 song.addEventListener("durationchange", updateDuration);
 song.addEventListener("timeupdate", () => {
@@ -114,6 +130,9 @@ playPause.addEventListener("click", async () => {
         console.error("Audio playback failed:", error);
     }
 });
+
+skipBackward.addEventListener("click", () => skipPlayback(-10));
+skipForward.addEventListener("click", () => skipPlayback(10));
 
 progress.addEventListener("input", () => {
     song.currentTime = Number(progress.value);
